@@ -514,8 +514,18 @@ export default function App() {
             10k squad meme maker
           </h2>
         </div>
-        <div className="flex items-center gap-2 px-4 py-1.5 bg-[#1B2E42] rounded-full text-[10px] font-black uppercase tracking-widest text-[#9BA9B9] border border-white/5 text-nowrap">
-          built by mikael
+        <div className="flex items-center gap-3 px-4 py-1.5 bg-[#1B2E42] rounded-full text-[10px] font-black uppercase tracking-widest text-[#9BA9B9] border border-white/5 text-nowrap">
+          <span>built by mikael</span>
+          <a 
+            href="https://x.com/Michelangelo_0_" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="hover:text-white transition-colors"
+          >
+            <svg viewBox="0 0 24 24" className="w-3 h-3 fill-current">
+              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.134l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+            </svg>
+          </a>
         </div>
       </div>
 
