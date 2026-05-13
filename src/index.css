@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy-950: #0E1C2B;
+  --color-navy-900: #1B2E42;
+  --color-pink-500: #E84F8C;
+  --color-pink-600: #D13D75;
+}
+
+@layer base {
+  html, body {
+    @apply h-full overflow-hidden;
+  }
+  body {
+    @apply bg-navy-950 text-white antialiased;
+  }
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #1B2E42;
+  border-radius: 10px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #E84F8C;
+}
+
+/* Fabric.js Responsive Fix */
+.canvas-container {
+  width: 100% !important;
+  height: 100% !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+}
+.lower-canvas, .upper-canvas {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.chog-bg {
+  background-color: #0E1C2B;
+}
