@@ -24,11 +24,7 @@ import {
 import { motion, AnimatePresence } from 'motion/react';
 
 const DEFAULT_MEMES = [
-  { id: 'meme1', name: 'Meme 1', url: 'https://media.discordapp.net/attachments/1504021038885896383/1504149664209830130/10kmeme1_1.jpg?ex=6a05f009&is=6a049e89&hm=ac47bc279561f80808f26b517b9e72ecb59f426d3ab6a9bb8439b1a2ccbeffc4&=&format=webp&width=750&height=750' },
-  { id: 'meme2', name: 'Meme 2', url: 'https://media.discordapp.net/attachments/1504021038885896383/1504155098694029433/10kmeme9.jpg?ex=6a05f519&is=6a04a399&hm=a36b271dbfbc74c50110c977dcef334b0ae05012cb19a4f169d329b13053b067&=&format=webp&width=880&height=880' },
-  { id: 'meme3', name: 'Meme 3', url: 'https://media.discordapp.net/attachments/1504021038885896383/1504149663362711562/10kmeme3_1.jpg?ex=6a05f009&is=6a049e89&hm=af707070e7c89f56a52d434d77ccd6c1400b4e1bd8aad66064a8be215521ee22&=&format=webp&width=750&height=750' },
-  { id: 'meme4', name: 'Meme 4', url: 'https://media.discordapp.net/attachments/1504021038885896383/1504149662951800852/10kmeme4_1.jpg?ex=6a05f009&is=6a049e89&hm=ff86f45e22622a5222f188500c43c1be9b56bdb8a57ef7e6e158907896f11d71&=&format=webp&width=750&height=750' },
-  { id: 'meme5', name: 'Meme 5', url: 'https://media.discordapp.net/attachments/1504021038885896383/1504149662582575304/10kmeme5_1.jpg?ex=6a05f009&is=6a049e89&hm=f16675defac386d83836ee077e560cd175023291f399813e4db9313c09b8ac25&=&format=webp&width=750&height=750' },
+  { id: 'meme1', name: 'Meme 1', url: 'https://media.discordapp.net/attachments/1504021038885896383/1504446591430561853/Gemini_Generated_Image_qxgyzhqxgyzhqxgy.png?ex=6a070492&is=6a05b312&hm=3f8bfa55ba76b4585f2eb9ed2f13a9407872480e9bad97d9fc8aa6e512b19cc0&=&format=webp&quality=lossless&width=880&height=880' },
   { id: 'meme6', name: 'Meme 6', url: 'https://media.discordapp.net/attachments/1504021038885896383/1504149662263677099/10kmeme6_1.jpg?ex=6a05f009&is=6a049e89&hm=1f0325ad41a89aad7c4377d65e2d91c508447ef8cbeb7c16b4fcfb288e30b9d5&=&format=webp&width=750&height=750' },
   { id: 'meme7', name: 'Meme 7', url: 'https://media.discordapp.net/attachments/1504021038885896383/1504149661923934299/10kmeme7_1.jpg?ex=6a05f009&is=6a049e89&hm=91502d285e151041fcf9e3da3bf5c4c5637738ea6dc7291743979b5fdd1b6d7d&=&format=webp&width=750&height=750' },
   { id: 'meme8', name: 'Meme 8', url: 'https://media.discordapp.net/attachments/1504021038885896383/1504149661651439636/1okmeme8_1.jpg?ex=6a05f009&is=6a049e89&hm=cfb9cd9f2247443d0c20cb9d8b355fbafa4698f746b3c63ab810f7ed7ed29544&=&format=webp&width=750&height=750' },
