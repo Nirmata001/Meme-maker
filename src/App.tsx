@@ -32,6 +32,14 @@ const DEFAULT_MEMES = [
   { id: 'meme6', name: 'Meme 6', url: 'https://media.discordapp.net/attachments/1504021038885896383/1504149662263677099/10kmeme6_1.jpg?ex=6a05f009&is=6a049e89&hm=1f0325ad41a89aad7c4377d65e2d91c508447ef8cbeb7c16b4fcfb288e30b9d5&=&format=webp&width=750&height=750' },
   { id: 'meme7', name: 'Meme 7', url: 'https://media.discordapp.net/attachments/1504021038885896383/1504149661923934299/10kmeme7_1.jpg?ex=6a05f009&is=6a049e89&hm=91502d285e151041fcf9e3da3bf5c4c5637738ea6dc7291743979b5fdd1b6d7d&=&format=webp&width=750&height=750' },
   { id: 'meme8', name: 'Meme 8', url: 'https://media.discordapp.net/attachments/1504021038885896383/1504149661651439636/1okmeme8_1.jpg?ex=6a05f009&is=6a049e89&hm=cfb9cd9f2247443d0c20cb9d8b355fbafa4698f746b3c63ab810f7ed7ed29544&=&format=webp&width=750&height=750' },
+  { id: 'meme9', name: 'Meme 9', url: 'https://media.discordapp.net/attachments/1504021038885896383/1504440796483682336/new10kmeme4.jpg?ex=6a06ff2d&is=6a05adad&hm=6b2d6842003b1b87b45bbc013ffc6a6a1b20b0ca1dfe16343570e613f029d1be&=&format=webp&width=750&height=750' },
+  { id: 'meme10', name: 'Meme 10', url: 'https://media.discordapp.net/attachments/1504021038885896383/1504440796861038713/new10kmeme8.jpg?ex=6a06ff2d&is=6a05adad&hm=acf509357ab74bb499d8c3882d66129782b44119d318735b6905d0962e817dfa&=&format=webp&width=750&height=750' },
+  { id: 'meme11', name: 'Meme 11', url: 'https://media.discordapp.net/attachments/1504021038885896383/1504440797297250334/new10kmeme6.jpg?ex=6a06ff2d&is=6a05adad&hm=badcdbc609743d6abc62a55ec80db805ee0a92be1d18ac8041c547893c8584ff&=&format=webp&width=750&height=750' },
+  { id: 'meme12', name: 'Meme 12', url: 'https://media.discordapp.net/attachments/1504021038885896383/1504440797897031780/new10kmeme5.jpg?ex=6a06ff2d&is=6a05adad&hm=b5395d15b69f762d5ec4d89ffb195d329879af65912bb60d26dd2075b846bbbd&=&format=webp&width=750&height=750' },
+  { id: 'meme13', name: 'Meme 13', url: 'https://media.discordapp.net/attachments/1504021038885896383/1504440798446620733/new10kmeme7.jpg?ex=6a06ff2d&is=6a05adad&hm=780ede266435b6f5994ef8e74bdc72ff05d019c0702ed117b30480f8b78948a8&=&format=webp&width=750&height=750' },
+  { id: 'meme14', name: 'Meme 14', url: 'https://media.discordapp.net/attachments/1504021038885896383/1504440799079825600/new10kmeme1.jpg?ex=6a06ff2d&is=6a05adad&hm=e7501bdfba3eaf392111f6f824718cd940974ec4a0540956d7beca38de4c656d&=&format=webp&width=750&height=750' },
+  { id: 'meme15', name: 'Meme 15', url: 'https://media.discordapp.net/attachments/1504021038885896383/1504440799507517500/new10kmeme2.jpg?ex=6a06ff2d&is=6a05adad&hm=0b6112c4ee799e647153c4b11f534005688be502fe8e3ba398b4a7d774dabf25&=&format=webp&width=938&height=750' },
+  { id: 'meme16', name: 'Meme 16', url: 'https://media.discordapp.net/attachments/1504021038885896383/1504440799859835000/new10kmeme3.jpg?ex=6a06ff2d&is=6a05adad&hm=81ba306dab89b2995e6c60e7164a356a26ae89798f960968d3ab8d8f3e37ee09&=&format=webp&width=750&height=750' },
 ];
 
 const FONTS = ['Impact', 'Arial Black', 'Comic Sans MS', 'Georgia', 'Courier New', 'Verdana', 'Times New Roman'];
@@ -675,16 +683,18 @@ export default function App() {
               <input type="file" ref={stickerInputRef} onChange={handleStickerUpload} className="hidden" accept="image/*" />
             </div>
 
-            <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 gap-2 bg-[#122335]/50 p-3 rounded-2xl border border-white/5">
-              {DEFAULT_MEMES.map((meme) => (
-                <button
-                  key={meme.id}
-                  onClick={() => setImageSrc(meme.url)}
-                  className={`aspect-square rounded-xl overflow-hidden border-2 transition-all relative ${imageSrc === meme.url ? 'border-pink-500 scale-105' : 'border-[#1B2E42] hover:border-white/20'}`}
-                >
-                  <img src={meme.url} alt={meme.name} className="w-full h-full object-cover" />
-                </button>
-              ))}
+            <div className="bg-[#122335]/50 p-3 rounded-2xl border border-white/5 overflow-y-auto" style={{ maxHeight: 'calc(2 * (100% / 4) + 1.5rem + 16px)' }}>
+              <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 gap-2">
+                {DEFAULT_MEMES.map((meme) => (
+                  <button
+                    key={meme.id}
+                    onClick={() => setImageSrc(meme.url)}
+                    className={`aspect-square rounded-xl overflow-hidden border-2 transition-all relative ${imageSrc === meme.url ? 'border-pink-500 scale-105' : 'border-[#1B2E42] hover:border-white/20'}`}
+                  >
+                    <img src={meme.url} alt={meme.name} className="w-full h-full object-cover" />
+                  </button>
+                ))}
+              </div>
             </div>
           </section>
 
