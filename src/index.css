@@ -8,16 +8,18 @@
 }
 
 @layer base {
-  html, body {
-    @apply h-full overflow-hidden;
-  }
   body {
-    @apply bg-navy-950 text-white antialiased;
+    @apply bg-navy-950 text-white antialiased min-h-screen overflow-x-hidden;
   }
 }
 
 .custom-scrollbar::-webkit-scrollbar {
-  width: 4px;
+  width: 2px;
+}
+@media (min-width: 640px) {
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 4px;
+  }
 }
 .custom-scrollbar::-webkit-scrollbar-track {
   background: transparent;

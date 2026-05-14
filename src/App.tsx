@@ -669,17 +669,17 @@ export default function App() {
         </div>
 
         {/* Right Column: Controls */}
-        <div className="flex-1 flex flex-col space-y-8 w-full lg:max-w-[520px]">
+        <div className="flex-1 flex flex-col w-full lg:max-w-[520px] gap-8">
           
           {/* Background Selection */}
-          <section className="flex-shrink-0">
+          <section className="flex-shrink-0 order-2 lg:order-1">
             <div className="flex items-center justify-between mb-2">
               <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-[#9BA9B9]">Select Background</h3>
               <input type="file" ref={fileInputRef} onChange={handleImageUpload} className="hidden" accept="image/*" />
               <input type="file" ref={stickerInputRef} onChange={handleStickerUpload} className="hidden" accept="image/*" />
             </div>
 
-            <div className="bg-[#122335]/50 p-3 rounded-2xl border border-white/5 overflow-y-auto" style={{ maxHeight: 'calc(2 * (100% / 4) + 1.5rem + 16px)' }}>
+            <div className="bg-[#122335]/50 p-3 rounded-2xl border border-white/5 overflow-y-auto max-h-[180px] sm:max-h-[220px] custom-scrollbar pr-2">
               <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 gap-2">
                 {DEFAULT_MEMES.map((meme) => (
                   <button
@@ -695,7 +695,7 @@ export default function App() {
           </section>
 
           {/* Text Inputs */}
-          <section className="space-y-4 flex-shrink-0">
+          <section className="space-y-4 flex-shrink-0 order-1 lg:order-2">
             <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-[#9BA9B9]">Add Text</h3>
             
             <div className="space-y-3">
