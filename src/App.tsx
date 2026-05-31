@@ -12,18 +12,19 @@ import {
   Download, 
   Upload, 
   Type, 
-  Plus,
   Image as ImageIcon, 
   CaseSensitive,
   X,
   ChevronDown,
   Briefcase,
   Paintbrush,
-  LayoutGrid
+  LayoutGrid,
+  Eraser
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
 const DEFAULT_MEMES = [
+  { id: 'meme_bird', name: 'Bird', url: '/bird.webp' },
   { id: 'meme1', name: 'Meme 1', url: '/Gemini_Generated_Image_qxgyzhqxgyzhqxgy.png' },
   { id: 'meme2', name: 'Meme 2', url: '/new10kmeme4.jpg' },
   { id: 'meme3', name: 'Meme 3', url: '/new10kmeme8.jpg' },
@@ -38,9 +39,45 @@ const DEFAULT_MEMES = [
   { id: 'meme12', name: 'Meme 12', url: '/10kmeme6_1.jpg' },
 ];
 
+interface Sticker {
+  id: string;
+  name: string;
+  type: string;
+  value?: string;
+  url?: string;
+}
+
+const DEFAULT_STICKERS: Sticker[] = [
+  { id: 'st_cehodent', name: 'CehOdEnT', type: 'image', url: '/CehOdEnT_400x400.jpg' },
+  { id: 'st_kvlxtzaq', name: 'KvlxTzAq', type: 'image', url: '/KvlxTzAq_400x400.jpg' },
+  { id: 'st_discord_5', name: 'Discord Sticker 5', type: 'image', url: 'https://media.discordapp.net/stickers/1287153399531307078.webp?size=240&quality=lossless' },
+  { id: 'st_discord_gif_3', name: 'Animated Sticker 3', type: 'image', url: 'https://media.discordapp.net/stickers/1338152896839024650.gif?size=240' },
+  { id: 'st_discord_gif_4', name: 'Animated Sticker 4', type: 'image', url: 'https://media.discordapp.net/stickers/1326237464536289340.gif?size=240' },
+  { id: 'st_discord_6', name: 'Discord Sticker 6', type: 'image', url: 'https://media.discordapp.net/stickers/1433916088445304882.webp?size=240&quality=lossless' },
+  { id: 'st_discord_7', name: 'Discord Sticker 7', type: 'image', url: 'https://media.discordapp.net/stickers/1411656262613209189.webp?size=240&quality=lossless' },
+  { id: 'st_discord_8', name: 'Discord Sticker 8', type: 'image', url: 'https://media.discordapp.net/stickers/1404913412059959559.webp?size=240&quality=lossless' },
+  { id: 'st_discord_gif', name: 'Animated Sticker 1', type: 'image', url: 'https://media.discordapp.net/stickers/1286501267241308201.gif?size=240' },
+  { id: 'st_discord_1', name: 'Discord Sticker 1', type: 'image', url: 'https://media.discordapp.net/stickers/1286499747640643635.webp?size=240&quality=lossless' },
+  { id: 'st_discord_2', name: 'Discord Sticker 2', type: 'image', url: 'https://media.discordapp.net/stickers/1286499895641116776.webp?size=240&quality=lossless' },
+  { id: 'st_discord_3', name: 'Discord Sticker 3', type: 'image', url: 'https://media.discordapp.net/stickers/1286500115837747271.webp?size=240&quality=lossless' },
+  { id: 'st_discord_4', name: 'Discord Sticker 4', type: 'image', url: 'https://media.discordapp.net/stickers/1286500231260672060.webp?size=240&quality=lossless' },
+  { id: 'st_discord_gif_2', name: 'Animated Sticker 2', type: 'image', url: 'https://media.discordapp.net/stickers/1287149368914346144.gif?size=240' },
+  { id: 'st_troll', name: 'Trollface', type: 'emoji', value: '👹' },
+  { id: 'st_clown', name: 'Clown', type: 'emoji', value: '🤡' },
+  { id: 'st_skull', name: 'Skull', type: 'emoji', value: '💀' },
+  { id: 'st_fire', name: 'Fire', type: 'emoji', value: '🔥' },
+  { id: 'st_hundred', name: '100', type: 'emoji', value: '💯' },
+  { id: 'st_cry', name: 'Sobbing', type: 'emoji', value: '😭' },
+  { id: 'st_laugh', name: 'Tears of Joy', type: 'emoji', value: '😂' },
+  { id: 'st_sunglasses', name: 'Cool Face', type: 'emoji', value: '😎' },
+  { id: 'st_heart', name: 'Heart', type: 'emoji', value: '❤️' },
+  { id: 'st_sparkles', name: 'Sparkles', type: 'emoji', value: '✨' },
+];
+
 const FONTS = ['Impact', 'Arial Black', 'Comic Sans MS', 'Georgia', 'Courier New', 'Verdana', 'Times New Roman'];
 
 export default function App() {
+  const [activeTab, setActiveTab] = useState<'background' | 'sticker'>('background');
   const [topText, setTopText] = useState('');
   const [bottomText, setBottomText] = useState('');
   const [textColor, setTextColor] = useState('#FFFFFF');
@@ -410,6 +447,23 @@ export default function App() {
     }
   };
 
+  const clearCustomObjects = () => {
+    const canvas = fabricRef.current;
+    if (!canvas) return;
+
+    const objects = [...canvas.getObjects()];
+    objects.forEach((obj) => {
+      // Remove everything except the primary top and bottom template texts
+      if (obj !== topTextRef.current && obj !== bottomTextRef.current) {
+        canvas.remove(obj);
+      }
+    });
+
+    canvas.discardActiveObject();
+    canvas.requestRenderAll();
+    saveHistory();
+  };
+
   const handleDownload = () => {
     const canvas = fabricRef.current;
     if (!canvas) return;
@@ -487,6 +541,50 @@ export default function App() {
     canvas.setActiveObject(text);
     canvas.requestRenderAll();
     saveHistory();
+  };
+
+  const addSticker = (sticker: typeof DEFAULT_STICKERS[0]) => {
+    const canvas = fabricRef.current;
+    if (!canvas) return;
+
+    if (sticker.type === 'emoji' && sticker.value) {
+      const text = new fabric.IText(sticker.value, {
+        left: canvas.getWidth() / 2 - 40,
+        top: canvas.getHeight() / 2 - 40,
+        fontSize: 80,
+        fontFamily: 'Arial',
+        selectable: true,
+        hasControls: true,
+        borderColor: '#EC4899',
+        cornerColor: '#EC4899',
+        cornerSize: 10,
+        transparentCorners: false,
+      });
+      canvas.add(text);
+      canvas.setActiveObject(text);
+      canvas.requestRenderAll();
+      saveHistory();
+    } else if (sticker.type === 'image' && sticker.url) {
+      fabric.Image.fromURL(sticker.url, { crossOrigin: 'anonymous' }).then((img) => {
+        img.scaleToWidth(120);
+        img.set({ 
+          left: canvas.getWidth() / 2 - 60, 
+          top: canvas.getHeight() / 2 - 60, 
+          selectable: true, 
+          hasControls: true,
+          borderColor: '#EC4899',
+          cornerColor: '#EC4899',
+          cornerSize: 10,
+          transparentCorners: false,
+        });
+        canvas.add(img);
+        canvas.setActiveObject(img);
+        canvas.requestRenderAll();
+        saveHistory();
+      }).catch((err) => {
+        console.error('Error loading sticker image:', err);
+      });
+    }
   };
 
   const updateActiveTextProps = (props: Partial<fabric.ITextProps>) => {
@@ -663,6 +761,13 @@ export default function App() {
                  >
                     <Trash2 className="w-5 h-5" />
                  </button>
+                 <button 
+                  onClick={clearCustomObjects}
+                  className="w-12 h-12 rounded-xl bg-[#1B2E42] flex items-center justify-center text-amber-400 border border-white/5 hover:bg-amber-500/10 transition-all"
+                  title="Clear All Customs (Stickers, Texts, Drawings)"
+                 >
+                    <X className="w-5 h-5" />
+                 </button>
               </div>
             </div>
           </div>
@@ -671,26 +776,98 @@ export default function App() {
         {/* Right Column: Controls */}
         <div className="flex-1 flex flex-col w-full lg:max-w-[520px] gap-8">
           
-          {/* Background Selection */}
+          {/* Background & Sticker Selection */}
           <section className="flex-shrink-0 order-2 lg:order-1">
-            <div className="flex items-center justify-between mb-2">
-              <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-[#9BA9B9]">Select Background</h3>
+            <div className="flex items-center justify-between mb-3 border-b border-white/[0.04] pb-2">
+              <div className="flex items-center gap-4 relative">
+                <button
+                  type="button"
+                  id="tab-background"
+                  onClick={() => setActiveTab('background')}
+                  className={`text-[10px] font-black uppercase tracking-[0.2em] transition-all relative pb-2 ${
+                    activeTab === 'background' ? 'text-white' : 'text-[#9BA9B9] hover:text-white/80'
+                  }`}
+                >
+                  Select Background
+                  {activeTab === 'background' && (
+                    <motion.div 
+                      layoutId="tab-underline"
+                      className="absolute bottom-0 left-0 right-0 h-[2px] bg-pink-500 rounded-full"
+                    />
+                  )}
+                </button>
+                <button
+                  type="button"
+                  id="tab-sticker"
+                  onClick={() => setActiveTab('sticker')}
+                  className={`text-[10px] font-black uppercase tracking-[0.2em] transition-all relative pb-2 ${
+                    activeTab === 'sticker' ? 'text-white' : 'text-[#9BA9B9] hover:text-white/80'
+                  }`}
+                >
+                  Select Sticker
+                  {activeTab === 'sticker' && (
+                    <motion.div 
+                      layoutId="tab-underline"
+                      className="absolute bottom-0 left-0 right-0 h-[2px] bg-pink-500 rounded-full"
+                    />
+                  )}
+                </button>
+              </div>
+
+
               <input type="file" ref={fileInputRef} onChange={handleImageUpload} className="hidden" accept="image/*" />
               <input type="file" ref={stickerInputRef} onChange={handleStickerUpload} className="hidden" accept="image/*" />
             </div>
 
-            <div className="bg-[#122335]/50 p-3 rounded-2xl border border-white/5 overflow-y-auto max-h-[180px] sm:max-h-[220px] custom-scrollbar pr-2">
-              <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 gap-2">
-                {DEFAULT_MEMES.map((meme) => (
-                  <button
-                    key={meme.id}
-                    onClick={() => setImageSrc(meme.url)}
-                    className={`aspect-square rounded-xl overflow-hidden border-2 transition-all relative ${imageSrc === meme.url ? 'border-pink-500 scale-105' : 'border-[#1B2E42] hover:border-white/20'}`}
+            <div className="bg-[#122335]/50 p-3 rounded-2xl border border-white/5 overflow-y-auto h-[180px] sm:h-[220px] custom-scrollbar pr-2">
+              <AnimatePresence mode="wait">
+                {activeTab === 'background' ? (
+                  <motion.div
+                    key="background-grid"
+                    initial={{ opacity: 0, y: 5 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -5 }}
+                    transition={{ duration: 0.15 }}
+                    className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 gap-2"
                   >
-                    <img src={meme.url} alt={meme.name} className="w-full h-full object-cover" />
-                  </button>
-                ))}
-              </div>
+                    {DEFAULT_MEMES.map((meme) => (
+                      <button
+                        key={meme.id}
+                        type="button"
+                        onClick={() => setImageSrc(meme.url)}
+                        className={`aspect-square rounded-xl overflow-hidden border-2 transition-all relative ${imageSrc === meme.url ? 'border-pink-500 scale-105' : 'border-[#1B2E42] hover:border-white/20'}`}
+                      >
+                        <img src={meme.url} alt={meme.name} className="w-full h-full object-cover" />
+                      </button>
+                    ))}
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="sticker-grid"
+                    initial={{ opacity: 0, y: 5 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -5 }}
+                    transition={{ duration: 0.15 }}
+                    className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 gap-2"
+                  >
+                    {DEFAULT_STICKERS.map((sticker) => (
+                      <button
+                        key={sticker.id}
+                        type="button"
+                        onClick={() => addSticker(sticker)}
+                        className="aspect-square rounded-xl bg-[#1B2E42] border border-white/5 hover:border-pink-500/50 hover:bg-[#1B2E42]/80 transition-all flex items-center justify-center p-2 relative active:scale-95"
+                        title={sticker.name}
+                      >
+                        {sticker.type === 'emoji' ? (
+                          <span className="text-3xl select-none" style={{ textShadow: '0 2px 4px rgba(0,0,0,0.3)' }}>{sticker.value}</span>
+                        ) : (
+                          <img src={sticker.url} alt={sticker.name} className="w-full h-full object-contain pointer-events-none" />
+                        )}
+                      </button>
+                    ))}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </section>
 
