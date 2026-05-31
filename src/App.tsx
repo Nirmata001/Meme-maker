@@ -19,7 +19,13 @@ import {
   Briefcase,
   Paintbrush,
   LayoutGrid,
-  Eraser
+  Eraser,
+  Play,
+  Pause,
+  Volume2,
+  VolumeX,
+  SkipForward,
+  Music
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
@@ -74,6 +80,13 @@ const DEFAULT_STICKERS: Sticker[] = [
   { id: 'st_sparkles', name: 'Sparkles', type: 'emoji', value: '✨' },
 ];
 
+const BACKGROUND_TRACKS = [
+  { id: 'track4', name: 'Midnight Groove', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3' },
+  { id: 'track1', name: 'Chill Lofi Vibes', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3' },
+  { id: 'track2', name: 'Retro Sunset', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3' },
+  { id: 'track3', name: 'Downtempo Cozy', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3' },
+];
+
 const FONTS = ['Impact', 'Arial Black', 'Comic Sans MS', 'Georgia', 'Courier New', 'Verdana', 'Times New Roman'];
 
 export default function App() {
@@ -101,6 +114,76 @@ export default function App() {
 
   const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const stateRef = useRef({ topText, bottomText, imageSrc, textColor, fontSize, fontFamily });
+
+  // Audio Player State & Refs
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [currentTrackIndex, setCurrentTrackIndex] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [isMuted, setIsMuted] = useState(false);
+  const [volume, setVolume] = useState(0.5);
+
+  // Setup / Track Change Handling
+  useEffect(() => {
+    const wasPlaying = isPlaying;
+    const audio = new Audio(BACKGROUND_TRACKS[currentTrackIndex].url);
+    audio.loop = false;
+    audio.volume = isMuted ? 0 : volume;
+    audioRef.current = audio;
+
+    if (wasPlaying) {
+      audio.play().catch((err) => {
+        console.log("Autoplay was blocked or playback errored:", err);
+        setIsPlaying(false);
+      });
+    }
+
+    const handleTrackEnded = () => {
+      setCurrentTrackIndex((prevIndex) => (prevIndex + 1) % BACKGROUND_TRACKS.length);
+      setIsPlaying(true);
+    };
+
+    audio.addEventListener('ended', handleTrackEnded);
+
+    return () => {
+      audio.pause();
+      audio.removeEventListener('ended', handleTrackEnded);
+      audioRef.current = null;
+    };
+  }, [currentTrackIndex]);
+
+  // Handle Play/Pause toggle
+  useEffect(() => {
+    if (audioRef.current) {
+      if (isPlaying) {
+        audioRef.current.play().catch((err) => {
+          console.log("Playback failed to start:", err);
+          setIsPlaying(false);
+        });
+      } else {
+        audioRef.current.pause();
+      }
+    }
+  }, [isPlaying]);
+
+  // Handle Volume and Mute updates
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.volume = isMuted ? 0 : volume;
+    }
+  }, [volume, isMuted]);
+
+  const togglePlay = () => {
+    setIsPlaying(!isPlaying);
+  };
+
+  const handleNextTrack = () => {
+    setCurrentTrackIndex((prevIndex) => (prevIndex + 1) % BACKGROUND_TRACKS.length);
+    setIsPlaying(true);
+  };
+
+  const toggleMute = () => {
+    setIsMuted(!isMuted);
+  };
 
   useEffect(() => {
     stateRef.current = { topText, bottomText, imageSrc, textColor, fontSize, fontFamily };
@@ -607,27 +690,96 @@ export default function App() {
   return (
     <div className="min-h-screen chog-bg text-white font-sans selection:bg-pink-500/30 flex flex-col p-4 sm:p-6 lg:p-8">
       {/* Brand Logo and Title */}
-      <div className="mb-4 relative z-20 flex-shrink-0 flex items-center justify-between">
+      <div className="mb-4 relative z-20 flex-shrink-0 flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
         <div className="flex items-center gap-4">
           <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center p-1 overflow-hidden shadow-xl shadow-black/20">
              <img src="https://pbs.twimg.com/profile_images/1954851397649711104/evoBVFM0_400x400.jpg" alt="CHOG Logo" />
           </div>
-          <h2 className="text-2xl font-black uppercase tracking-tighter text-pink-500 sm:block hidden">
+          <h2 className="text-2xl font-black uppercase tracking-tighter text-pink-500 sm:block">
             10k squad meme maker
           </h2>
         </div>
-        <div className="flex items-center gap-3 px-4 py-1.5 bg-[#1B2E42] rounded-full text-[10px] font-black uppercase tracking-widest text-[#9BA9B9] border border-white/5 text-nowrap">
-          <span>built by mikael</span>
-          <a 
-            href="https://x.com/Michelangelo_0_" 
-            target="_blank" 
-            rel="noopener noreferrer"
-            className="hover:text-white transition-colors"
-          >
-            <svg viewBox="0 0 24 24" className="w-3 h-3 fill-current">
-              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.134l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-            </svg>
-          </a>
+
+        {/* Playback & Meta Row */}
+        <div className="flex flex-wrap items-center gap-3">
+          {/* Background Music Player Capsule */}
+          <div className="group flex items-center gap-2 px-3 py-1.5 bg-[#122335]/70 rounded-xl text-xs font-bold text-[#9BA9B9] border border-white/5 shadow-lg shadow-black/10 backdrop-blur-sm hover:bg-[#122335]/90 transition-all duration-300 cursor-pointer">
+            <div className="flex items-center gap-2 shrink-0">
+              <Music className="w-3.5 h-3.5 text-pink-400 animate-pulse shrink-0" />
+              <div className="flex flex-col max-w-[100px] sm:max-w-[140px] overflow-hidden">
+                <span className="text-[9px] text-white/90 truncate uppercase tracking-widest font-black shrink-0">
+                  {BACKGROUND_TRACKS[currentTrackIndex].name}
+                </span>
+              </div>
+            </div>
+
+            {/* EQ Animated audio waves */}
+            {isPlaying && (
+              <div className="flex items-end gap-[2px] h-3 px-1 shrink-0">
+                <div className="w-[2px] bg-pink-500 rounded-full animate-bounce" style={{ height: '60%', animationDuration: '0.6s' }}></div>
+                <div className="w-[2px] bg-pink-500 rounded-full animate-bounce" style={{ height: '100%', animationDuration: '0.4s' }}></div>
+                <div className="w-[2px] bg-pink-500 rounded-full animate-bounce" style={{ height: '40%', animationDuration: '0.8s' }}></div>
+              </div>
+            )}
+
+            {/* Control buttons inside dynamic sliding wrapper */}
+            <div className="flex items-center gap-1.5 pl-0 group-hover:pl-2 ml-0 group-hover:ml-2 border-l border-transparent group-hover:border-white/10 max-w-0 opacity-0 overflow-hidden pointer-events-none group-hover:max-w-[400px] group-hover:opacity-100 group-hover:pointer-events-auto transition-all duration-500">
+              <button
+                type="button"
+                onClick={togglePlay}
+                className="w-5 h-5 rounded-full flex items-center justify-center bg-pink-500/10 hover:bg-pink-500 text-pink-400 hover:text-white transition-colors shrink-0"
+                title={isPlaying ? "Pause Music" : "Play Background Music"}
+              >
+                {isPlaying ? <Pause className="w-2.5 h-2.5" /> : <Play className="w-2.5 h-2.5 ml-[1px]" />}
+              </button>
+              <button
+                type="button"
+                onClick={handleNextTrack}
+                className="w-5 h-5 rounded-full flex items-center justify-center bg-[#1B2E42] hover:bg-pink-500/20 text-[#9BA9B9] hover:text-white transition-colors shrink-0"
+                title="Next Track"
+              >
+                <SkipForward className="w-2.5 h-2.5" />
+              </button>
+              <button
+                type="button"
+                onClick={toggleMute}
+                className="w-5 h-5 rounded-full flex items-center justify-center bg-[#1B2E42] hover:bg-pink-500/20 text-[#9BA9B9] hover:text-white transition-colors shrink-0"
+                title={isMuted ? "Unmute" : "Mute Music"}
+              >
+                {isMuted ? <VolumeX className="w-2.5 h-2.5 text-pink-400" /> : <Volume2 className="w-2.5 h-2.5" />}
+              </button>
+              
+              {/* Volume Slider - hidden on tiny screens */}
+              <input 
+                type="range"
+                min="0"
+                max="1"
+                step="0.05"
+                value={volume}
+                onChange={(e) => {
+                  setVolume(parseFloat(e.target.value));
+                  if (isMuted) setIsMuted(false);
+                }}
+                className="w-12 h-1 accent-pink-500 rounded-lg cursor-pointer hidden sm:block bg-[#1B2E42] shrink-0"
+                title="Volume"
+              />
+            </div>
+          </div>
+
+          {/* User detail capsule */}
+          <div className="flex items-center gap-3 px-4 py-1.5 bg-[#1B2E42] rounded-xl text-[10px] font-black uppercase tracking-widest text-[#9BA9B9] border border-white/5 text-nowrap">
+            <span>built by mikael</span>
+            <a 
+              href="https://x.com/Michelangelo_0_" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="hover:text-white transition-colors"
+            >
+              <svg viewBox="0 0 24 24" className="w-3 h-3 fill-current">
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.134l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+              </svg>
+            </a>
+          </div>
         </div>
       </div>
 
@@ -997,7 +1149,7 @@ export default function App() {
       </main>
 
       {/* Footer with Share to X */}
-      <footer className="mt-2 mb-8 flex justify-center relative z-10 shrink-0">
+      <footer className="mt-6 mb-8 flex justify-center relative z-10 shrink-0">
         <button 
           onClick={shareToX}
           className="flex items-center gap-3 px-8 py-4 bg-pink-500 text-white rounded-full hover:bg-pink-600 transition-all shadow-2xl shadow-pink-500/20 border border-white/10 group active:scale-95"
